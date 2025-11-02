@@ -1,0 +1,2195 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>绘本阅读建议助手 - 温馨阅读指南</title>
+    <meta name="description" content="提供专业的绘本阅读建议，帮助您更好地与孩子一起阅读绘本">
+    
+    <!-- Tesseract.js for OCR -->
+    <!-- OCR功能已停用 -->
+    
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        /* 头部区域 */
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px 30px;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header-content > div {
+            text-align: center;
+            flex: 1;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 300;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        /* 历史记录按钮 */
+        .history-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            padding: 10px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 500;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .history-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            border-color: rgba(255, 255, 255, 0.5);
+            transform: translateY(-2px);
+        }
+
+        /* 历史记录面板 */
+        .history-panel {
+            position: fixed;
+            top: 0;
+            right: -400px;
+            width: 380px;
+            height: 100vh;
+            background: white;
+            box-shadow: -2px 0 20px rgba(0,0,0,0.1);
+            transition: right 0.3s ease;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .history-panel.active {
+            right: 0;
+        }
+
+        .history-panel-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .history-panel-header h3 {
+            margin: 0;
+            font-size: 20px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .close-history-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .close-history-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: rotate(90deg);
+        }
+
+        .history-panel-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .history-actions {
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .clear-history-btn {
+            width: 100%;
+            padding: 10px;
+            background: #fee;
+            color: #c33;
+            border: 1px solid #fcc;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .clear-history-btn:hover {
+            background: #fdd;
+            transform: translateY(-2px);
+        }
+
+        .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .history-item {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .history-item:hover {
+            background: #f0f4ff;
+            border-color: #667eea;
+            transform: translateX(-5px);
+        }
+
+        .history-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .history-item-time {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .history-item-books {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 8px;
+        }
+
+        .history-book-tag {
+            background: #667eea;
+            color: white;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+        }
+
+        .history-empty {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+            font-size: 14px;
+        }
+
+        .history-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.3);
+            z-index: 999;
+            display: none;
+            transition: opacity 0.3s;
+        }
+
+        .history-overlay.active {
+            display: block;
+        }
+
+        /* 输入区域 */
+        .input-section {
+            padding: 40px 30px;
+            background: #fafafa;
+        }
+
+        .input-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .tab {
+            padding: 12px 24px;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            color: #666;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .tab.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+
+        .tab:hover {
+            color: #667eea;
+        }
+
+        .input-content {
+            display: none;
+        }
+
+        .input-content.active {
+            display: block;
+        }
+
+        /* 文字输入 */
+        .text-input-wrapper {
+            position: relative;
+        }
+
+        .text-input {
+            width: 100%;
+            padding: 15px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 16px;
+            font-family: inherit;
+            transition: all 0.3s;
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        .text-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        /* 图片上传 */
+        .upload-area {
+            border: 3px dashed #667eea;
+            border-radius: 12px;
+            padding: 40px;
+            text-align: center;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .upload-area:hover {
+            background: #f8f9ff;
+            border-color: #764ba2;
+        }
+
+        .upload-area.dragover {
+            background: #f0f4ff;
+            border-color: #667eea;
+        }
+
+        .upload-area.coming-soon {
+            cursor: not-allowed;
+            opacity: 0.7;
+            pointer-events: none;
+        }
+
+        .upload-area.coming-soon .upload-icon {
+            color: #999;
+        }
+
+        .upload-area.coming-soon .upload-text {
+            color: #999;
+        }
+
+        .upload-area.coming-soon .upload-hint {
+            color: #bbb;
+        }
+
+        .upload-icon {
+            font-size: 48px;
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .upload-text {
+            font-size: 18px;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .upload-hint {
+            font-size: 14px;
+            color: #999;
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        .preview-image {
+            max-width: 100%;
+            max-height: 400px;
+            border-radius: 12px;
+            margin-top: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        /* 按钮 */
+        .submit-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 500;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* 加载状态 */
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+            color: #667eea;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .loading-spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* 结果区域 */
+        .results-section {
+            display: none;
+            padding: 30px;
+        }
+
+        .results-section.active {
+            display: block;
+        }
+
+        /* 目录区域 */
+        .catalog-container {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 30px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .catalog-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .catalog-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .catalog-item {
+            padding: 12px 18px;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .catalog-item:hover {
+            background: #f0f4ff;
+            border-color: #667eea;
+        }
+
+        .catalog-item.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: #667eea;
+        }
+
+        .catalog-item-name {
+            font-weight: 500;
+            flex: 1;
+        }
+
+        .catalog-item-status {
+            font-size: 12px;
+            padding: 4px 10px;
+            border-radius: 12px;
+            background: rgba(255,255,255,0.2);
+        }
+
+        .catalog-item-status.loading {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .catalog-item-status.success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .catalog-item.active .catalog-item-status {
+            background: rgba(255,255,255,0.3);
+            color: white;
+        }
+
+        /* 内容区域 */
+        .content-area {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .book-title {
+            font-size: 28px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid #667eea;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .book-content {
+            line-height: 1.8;
+            color: #555;
+            font-size: 16px;
+        }
+
+        /* 内容区域样式优化 */
+        .content-section {
+            margin-bottom: 40px;
+            padding-bottom: 30px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .content-section:last-child {
+            border-bottom: none;
+        }
+
+        .section-title {
+            color: #667eea;
+            font-size: 22px;
+            font-weight: 600;
+            margin-bottom: 25px;
+            padding-bottom: 12px;
+            border-bottom: 3px solid #667eea;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title i {
+            font-size: 20px;
+        }
+
+        /* 绘本介绍样式 */
+        .info-block {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 4px solid #667eea;
+            transition: all 0.3s;
+        }
+
+        .info-block:hover {
+            background: #f0f4ff;
+            transform: translateX(5px);
+        }
+
+        .info-title {
+            color: #333;
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .info-title i {
+            font-size: 12px;
+            color: #667eea;
+        }
+
+        .info-text {
+            color: #555;
+            line-height: 1.8;
+            margin: 0;
+            font-size: 15px;
+        }
+
+        /* 共读技巧样式 */
+        .skill-block {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            border: 1px solid #e9ecef;
+        }
+
+        .skill-title {
+            color: #764ba2;
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .skill-title i {
+            font-size: 16px;
+            color: #667eea;
+        }
+
+        .skill-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .skill-item {
+            padding: 12px 15px;
+            margin-bottom: 10px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 3px solid #667eea;
+            line-height: 1.6;
+            color: #444;
+            transition: all 0.3s;
+        }
+
+        .skill-item:hover {
+            background: #f0f4ff;
+            transform: translateX(5px);
+        }
+
+        .skill-item:last-child {
+            margin-bottom: 0;
+        }
+
+        /* 推荐书籍样式 */
+        .recommendations {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .recommendation-btn {
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 500;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+        }
+
+        .recommendation-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .recommendation-btn i {
+            font-size: 14px;
+        }
+
+        /* 链接按钮样式 */
+        .link-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .link-btn {
+            padding: 10px 20px;
+            background: #667eea;
+            color: white;
+            border-radius: 8px;
+            text-decoration: none;
+            transition: all 0.3s;
+            font-size: 14px;
+        }
+
+        .link-btn:hover {
+            background: #764ba2;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+
+        /* 提示框样式 */
+        .note-box {
+            margin-top: 30px;
+            padding: 18px 20px;
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            border-radius: 8px;
+            color: #856404;
+            line-height: 1.6;
+        }
+
+        /* 来源信息样式 */
+        .source-info {
+            margin-top: 20px;
+            font-size: 13px;
+            color: #999;
+            font-style: italic;
+            text-align: right;
+        }
+
+        /* 空状态文本 */
+        .empty-text {
+            text-align: center;
+            color: #999;
+            padding: 40px 20px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .empty-state i {
+            font-size: 64px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        .error-message {
+            background: #fee;
+            color: #c33;
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #c33;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .header-content {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .history-btn span {
+                display: none;
+            }
+
+            .input-section,
+            .results-section {
+                padding: 20px;
+            }
+
+            .catalog-container {
+                max-height: 200px;
+            }
+
+            .history-panel {
+                width: 100%;
+                right: -100%;
+            }
+        }
+
+        /* 滚动条样式 */
+        .catalog-container::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .catalog-container::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        .catalog-container::-webkit-scrollbar-thumb {
+            background: #667eea;
+            border-radius: 10px;
+        }
+
+        .catalog-container::-webkit-scrollbar-thumb:hover {
+            background: #764ba2;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 头部 -->
+        <div class="header">
+            <div class="header-content">
+                <div>
+                    <h1><i class="fas fa-book-reader"></i> 绘本阅读建议助手</h1>
+                    <p>为您的孩子提供专业的绘本阅读指导</p>
+                </div>
+                <button class="history-btn" id="historyBtn" title="查看历史记录">
+                    <i class="fas fa-history"></i>
+                    <span>历史记录</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- 历史记录遮罩 -->
+        <div class="history-overlay" id="historyOverlay"></div>
+
+        <!-- 历史记录面板 -->
+        <div class="history-panel" id="historyPanel">
+            <div class="history-panel-header">
+                <h3><i class="fas fa-history"></i> 搜索历史</h3>
+                <button class="close-history-btn" id="closeHistoryBtn">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="history-panel-content">
+                <div class="history-actions">
+                    <button class="clear-history-btn" id="clearHistoryBtn">
+                        <i class="fas fa-trash"></i> 清空历史
+                    </button>
+                </div>
+                <div class="history-list" id="historyList">
+                    <div class="history-empty">暂无历史记录</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 输入区域 -->
+        <div class="input-section">
+            <div class="input-tabs">
+                <button class="tab active" data-tab="text">
+                    <i class="fas fa-keyboard"></i> 文字输入
+                </button>
+                <button class="tab" data-tab="image">
+                    <i class="fas fa-image"></i> 上传图片
+                </button>
+            </div>
+
+            <!-- 文字输入内容 -->
+            <div class="input-content active" id="textInput">
+                <div class="text-input-wrapper">
+                    <textarea 
+                        id="bookNamesInput" 
+                        class="text-input" 
+                        placeholder="请输入绘本名称，多个绘本请用逗号、换行或分号分隔&#10;例如：&#10;《好饿的毛毛虫》&#10;《猜猜我有多爱你》&#10;《棕色的熊，棕色的熊，你在看什么？》"
+                    ></textarea>
+                </div>
+            </div>
+
+            <!-- 图片上传内容 -->
+            <div class="input-content" id="imageInput">
+                <div class="upload-area coming-soon" id="uploadArea">
+                    <i class="fas fa-lock upload-icon"></i>
+                    <div class="upload-text">即将上线，敬请期待</div>
+                    <div class="upload-hint">图片识别功能正在开发中，敬请期待</div>
+                </div>
+            </div>
+
+            <!-- 提交按钮 -->
+            <button class="submit-btn" id="submitBtn">
+                <i class="fas fa-search"></i>
+                <span>开始搜索</span>
+            </button>
+
+            <!-- 加载状态 -->
+            <div class="loading" id="loading">
+                <div class="loading-spinner"></div>
+                <p id="loadingText">正在处理中，请稍候...</p>
+            </div>
+        </div>
+
+        <!-- 结果区域 -->
+        <div class="results-section" id="resultsSection">
+            <div class="catalog-container">
+                <div class="catalog-title">
+                    <i class="fas fa-list"></i>
+                    <span>书籍目录</span>
+                </div>
+                <div class="catalog-list" id="catalogList"></div>
+            </div>
+
+            <div class="content-area" id="contentArea">
+                <div class="empty-state">
+                    <i class="fas fa-book-open"></i>
+                    <p>请从左侧目录选择一本书查看详细信息</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 全局状态
+        let currentTab = 'text';
+        let books = [];
+        let searchResults = {};
+        let currentBookIndex = -1;
+        const HISTORY_STORAGE_KEY = 'picture_book_search_history';
+        const MAX_HISTORY_ITEMS = 50; // 最多保存50条历史记录
+
+        // DOM 元素
+        const tabs = document.querySelectorAll('.tab');
+        const textInputDiv = document.getElementById('textInput');
+        const imageInputDiv = document.getElementById('imageInput');
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const imagePreview = document.getElementById('imagePreview');
+        const bookNamesInput = document.getElementById('bookNamesInput');
+        const submitBtn = document.getElementById('submitBtn');
+        const loading = document.getElementById('loading');
+        const loadingText = document.getElementById('loadingText');
+        const resultsSection = document.getElementById('resultsSection');
+        const catalogList = document.getElementById('catalogList');
+        const contentArea = document.getElementById('contentArea');
+        const historyBtn = document.getElementById('historyBtn');
+        const historyPanel = document.getElementById('historyPanel');
+        const historyOverlay = document.getElementById('historyOverlay');
+        const closeHistoryBtn = document.getElementById('closeHistoryBtn');
+        const clearHistoryBtn = document.getElementById('clearHistoryBtn');
+        const historyList = document.getElementById('historyList');
+
+        // 切换标签页
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                const tabName = tab.dataset.tab;
+                
+                tabs.forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                
+                textInputDiv.classList.remove('active');
+                imageInputDiv.classList.remove('active');
+                
+                if (tabName === 'text') {
+                    textInputDiv.classList.add('active');
+                    currentTab = 'text';
+                } else {
+                    imageInputDiv.classList.add('active');
+                    currentTab = 'image';
+                }
+            });
+        });
+
+        // 文件上传处理（已停用，功能即将上线）
+        // uploadArea.addEventListener('click', () => fileInput.click());
+        // uploadArea.addEventListener('dragover', (e) => {
+        //     e.preventDefault();
+        //     uploadArea.classList.add('dragover');
+        // });
+        // uploadArea.addEventListener('dragleave', () => {
+        //     uploadArea.classList.remove('dragover');
+        // });
+        // uploadArea.addEventListener('drop', (e) => {
+        //     e.preventDefault();
+        //     uploadArea.classList.remove('dragover');
+        //     const files = e.dataTransfer.files;
+        //     if (files.length > 0) {
+        //         handleFile(files[0]);
+        //     }
+        // });
+
+        // fileInput.addEventListener('change', (e) => {
+        //     if (e.target.files.length > 0) {
+        //         handleFile(e.target.files[0]);
+        //     }
+        // });
+
+        // function handleFile(file) {
+        //     if (!file.type.startsWith('image/')) {
+        //         alert('请上传图片文件！');
+        //         return;
+        //     }
+
+        //     const reader = new FileReader();
+        //     reader.onload = (e) => {
+        //         imagePreview.innerHTML = `
+        //             <img src="${e.target.result}" class="preview-image" alt="预览图片" id="previewImg">
+        //         `;
+        //         // 自动开始OCR识别
+        //         performOCR(e.target.result);
+        //     };
+        //     reader.readAsDataURL(file);
+        // }
+
+        // 图片预处理函数 - 提高OCR识别准确率
+        function preprocessImage(imageData) {
+            return new Promise((resolve) => {
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    const ctx = canvas.getContext('2d');
+                    
+                    // 设置较大的画布尺寸以提高识别精度
+                    const maxSize = 2000;
+                    let width = img.width;
+                    let height = img.height;
+                    
+                    if (width > maxSize || height > maxSize) {
+                        const ratio = Math.min(maxSize / width, maxSize / height);
+                        width = width * ratio;
+                        height = height * ratio;
+                    }
+                    
+                    canvas.width = width;
+                    canvas.height = height;
+                    
+                    // 绘制图像
+                    ctx.drawImage(img, 0, 0, width, height);
+                    
+                    // 图像增强处理
+                    const imageData = ctx.getImageData(0, 0, width, height);
+                    const data = imageData.data;
+                    
+                    // 增强对比度和亮度
+                    for (let i = 0; i < data.length; i += 4) {
+                        // 转为灰度
+                        const gray = data[i] * 0.299 + data[i + 1] * 0.587 + data[i + 2] * 0.114;
+                        
+                        // 增强对比度
+                        const contrast = 1.5;
+                        const factor = (259 * (contrast + 1)) / (259 - contrast);
+                        const newGray = Math.min(255, Math.max(0, factor * (gray - 128) + 128));
+                        
+                        data[i] = newGray;
+                        data[i + 1] = newGray;
+                        data[i + 2] = newGray;
+                    }
+                    
+                    ctx.putImageData(imageData, 0, 0);
+                    resolve(canvas.toDataURL('image/png'));
+                };
+                img.src = imageData;
+            });
+        }
+
+        // OCR 识别
+        async function performOCR(imageData) {
+            setLoading(true, '正在处理图片...');
+            
+            try {
+                // 图片预处理
+                const processedImage = await preprocessImage(imageData);
+                setLoading(true, '正在识别图片中的绘本名称...');
+                
+                // 使用更高精度的OCR配置
+                const worker = await Tesseract.createWorker('chi_sim+eng');
+                // 设置PSM模式为单列文本块，提高识别精度
+                await worker.setParameters({
+                    tessedit_pageseg_mode: '6'
+                });
+                
+                const { data: { text } } = await worker.recognize(processedImage, {
+                    logger: m => {
+                        if (m.status === 'recognizing text') {
+                            const progress = Math.round(m.progress * 100);
+                            setLoading(true, `识别中... ${progress}%`);
+                        }
+                    }
+                });
+                
+                await worker.terminate();
+
+                console.log('OCR识别结果:', text);
+                
+                // 提取可能的书名
+                const bookNames = extractBookNames(text);
+                
+                if (bookNames.length === 0) {
+                    // 如果没识别到，显示原始文本让用户确认
+                    if (text.trim().length > 0) {
+                        const userInput = prompt(`未能自动识别到绘本名称，但识别到以下文本：\n\n${text.substring(0, 200)}\n\n请手动输入绘本名称（多个请用逗号分隔）：`);
+                        if (userInput && userInput.trim()) {
+                            bookNamesInput.value = userInput.trim();
+                            tabs[0].click();
+                            setLoading(false);
+                            return;
+                        }
+                    }
+                    alert('未能识别到绘本名称，请尝试输入文字或上传更清晰的图片。');
+                    setLoading(false);
+                    return;
+                }
+
+                // 填充到文字输入框
+                bookNamesInput.value = bookNames.join('\n');
+                // 切换到文字输入标签
+                tabs[0].click();
+                
+                setLoading(false);
+                
+                // 询问是否开始搜索
+                if (confirm(`已识别到以下绘本名称：\n\n${bookNames.join('\n')}\n\n是否开始搜索？`)) {
+                    startSearch();
+                }
+            } catch (error) {
+                console.error('OCR 错误:', error);
+                alert('图片识别失败，请尝试上传更清晰的图片或直接输入绘本名称。错误信息：' + error.message);
+                setLoading(false);
+            }
+        }
+
+        // 从文本中提取书名（改进版）
+        function extractBookNames(text) {
+            const bookNames = [];
+            
+            // 清理文本：移除多余空格和换行
+            const cleanedText = text.replace(/\s+/g, ' ').trim();
+            
+            // 匹配书名模式（优先级从高到低）
+            const patterns = [
+                /《([^》]{2,30})》/g,  // 中文书名号（最高优先级）
+                /"([^"]{2,30})"/g,     // 双引号
+                /'([^']{2,30})'/g,     // 单引号
+                /【([^】]{2,30})】/g,   // 方括号
+                /（([^）]{2,30})）/g,   // 圆括号（中文）
+                /\(([^)]{2,30})\)/g,   // 圆括号（英文）
+            ];
+
+            // 按优先级匹配
+            patterns.forEach(pattern => {
+                let match;
+                while ((match = pattern.exec(cleanedText)) !== null) {
+                    const name = match[1].trim();
+                    // 过滤掉明显不是书名的内容
+                    if (name.length >= 2 && 
+                        name.length <= 30 && 
+                        !isCommonWord(name) &&
+                        !isNumberOrCode(name)) {
+                        bookNames.push(name);
+                    }
+                }
+            });
+
+            // 如果没有匹配到特殊符号包裹的书名，尝试智能提取
+            if (bookNames.length === 0) {
+                // 提取行首可能为书名的文本（通常书名会在单独的行）
+                const lines = cleanedText.split(/[。！？\n]/);
+                lines.forEach(line => {
+                    line = line.trim();
+                    // 检查是否包含书名特征
+                    if (line.length >= 2 && line.length <= 30) {
+                        // 检查是否包含书名相关关键词后的文本
+                        const bookKeywords = ['书名', '绘本', '图书', '童书', '故事', '著', '作者'];
+                        for (const keyword of bookKeywords) {
+                            const index = line.indexOf(keyword);
+                            if (index > 0) {
+                                const before = line.substring(0, index).trim();
+                                if (before.length >= 2 && !isCommonWord(before)) {
+                                    bookNames.push(before);
+                                    break;
+                                }
+                            }
+                        }
+                        
+                        // 如果没有关键词，检查是否是合适长度的中文短语
+                        if (line.match(/^[\u4e00-\u9fa5]{3,20}$/)) {
+                            if (!isCommonWord(line)) {
+                                bookNames.push(line);
+                            }
+                        }
+                    }
+                });
+            }
+
+            // 去重并保持顺序
+            const uniqueNames = [];
+            const seen = new Set();
+            bookNames.forEach(name => {
+                const normalized = name.replace(/[《》""''【】（）()]/g, '').trim();
+                if (normalized && !seen.has(normalized)) {
+                    seen.add(normalized);
+                    uniqueNames.push(normalized);
+                }
+            });
+
+            return uniqueNames;
+        }
+
+        // 判断是否为常见词汇（非书名）
+        function isCommonWord(text) {
+            const commonWords = ['绘本', '图书', '童书', '故事书', '的', '和', '或', '与', '在', '是', '有', '看', '读', '书', '本'];
+            return commonWords.some(word => text === word || text.includes(word + word));
+        }
+
+        // 判断是否为纯数字或代码
+        function isNumberOrCode(text) {
+            return /^[0-9A-Za-z]+$/.test(text) && text.length < 5;
+        }
+
+        // 提交处理
+        submitBtn.addEventListener('click', startSearch);
+
+        async function startSearch() {
+            let bookNames = [];
+
+            if (currentTab === 'text') {
+                const input = bookNamesInput.value.trim();
+                if (!input) {
+                    alert('请输入绘本名称！');
+                    return;
+                }
+                bookNames = parseBookNames(input);
+            } else {
+                // 图片上传功能已停用，提示用户使用文字输入
+                alert('图片识别功能即将上线，敬请期待！\n\n请切换到"文字输入"方式输入绘本名称。');
+                // 自动切换到文字输入标签
+                tabs[0].click();
+                return;
+            }
+
+            // 验证书名
+            const validBooks = [];
+            const invalidBooks = [];
+            
+            bookNames.forEach(name => {
+                const trimmed = name.trim();
+                
+                // 检查长度
+                if (trimmed.length < 2 || trimmed.length > 50) {
+                    invalidBooks.push(name);
+                    return;
+                }
+                
+                // 过滤无意义的名称
+                const meaninglessPatterns = [
+                    /^[0-9]+$/,           // 纯数字
+                    /^[a-zA-Z]{1,2}$/,    // 单个或两个字母
+                    /^\s*$/,              // 空白
+                    /^(的|和|或|与|在|是|有|看|读|书|本|绘本|图书|童书)$/  // 常见词汇
+                ];
+                
+                if (meaninglessPatterns.some(pattern => pattern.test(trimmed))) {
+                    invalidBooks.push(name);
+                    return;
+                }
+                
+                validBooks.push(trimmed);
+            });
+
+            // 如果所有书名都无效，提示用户
+            if (validBooks.length === 0) {
+                let message = '未能识别到有效的绘本名称。';
+                if (invalidBooks.length > 0) {
+                    message += `\n\n以下名称被认为无效：\n${invalidBooks.slice(0, 5).join('\n')}`;
+                }
+                message += '\n\n请提供绘本名称。';
+                alert(message);
+                return;
+            }
+
+            // 如果有部分无效，提示但继续处理有效的
+            if (invalidBooks.length > 0) {
+                console.log('以下书名被跳过（无效）：', invalidBooks);
+            }
+            
+            bookNames = validBooks;
+
+            // 开始搜索流程
+            books = bookNames.map(name => ({ name: name.trim(), status: 'pending' }));
+            searchResults = {};
+            currentBookIndex = -1;
+
+            // 显示结果区域
+            renderCatalog();
+            resultsSection.classList.add('active');
+            
+            // 滚动到结果区域
+            resultsSection.scrollIntoView({ behavior: 'smooth' });
+
+            // 逐个搜索（确保不遗漏任何一本书）
+            for (let i = 0; i < books.length; i++) {
+                try {
+                    await searchBook(i);
+                    // 添加短暂延迟，避免请求过快
+                    await new Promise(resolve => setTimeout(resolve, 100));
+                } catch (error) {
+                    console.error(`处理第 ${i + 1} 本书时出错:`, error);
+                    // 即使出错，也标记为已处理，显示错误信息
+                    books[i].status = 'success';
+                    searchResults[books[i].name] = {
+                        title: books[i].name,
+                        content: `处理 "${books[i].name}" 时出现错误。\n\n建议：\n- 检查绘本名称是否正确\n- 尝试重新搜索\n- 在豆瓣读书、当当网等平台手动搜索`,
+                        error: true,
+                        searchLinks: generateSearchLinks(books[i].name)
+                    };
+                    renderCatalog();
+                }
+            }
+            
+            // 搜索完成后，显示第一本书的内容
+            if (books.length > 0 && currentBookIndex === -1) {
+                showBookContent(0);
+            }
+
+            // 保存搜索历史
+            saveSearchHistory(bookNames, searchResults);
+        }
+
+        // 解析书名（支持多种分隔符）
+        function parseBookNames(input) {
+            return input
+                .split(/[，,、；;\n\r]+/)
+                .map(name => name.trim())
+                .filter(name => name.length > 0);
+        }
+
+        // 搜索单本书
+        async function searchBook(index) {
+            const book = books[index];
+            book.status = 'loading';
+            renderCatalog();
+
+            try {
+                // 尝试多种搜索方案
+                let searchResult = await searchWithAPI(book.name);
+                
+                searchResults[book.name] = searchResult;
+                book.status = 'success';
+            } catch (error) {
+                console.error(`搜索 "${book.name}" 时出错:`, error);
+                searchResults[book.name] = {
+                    title: book.name,
+                    content: `抱歉，无法搜索到"${book.name}"的相关信息。\n\n建议：\n- 检查绘本名称是否正确\n- 在当当网、京东图书、豆瓣读书等平台搜索\n- 在小红书、抖音等平台搜索相关阅读分享`,
+                    error: true,
+                    searchLinks: generateSearchLinks(book.name),
+                    introduction: null,
+                    readingSkills: null,
+                    recommendations: []
+                };
+                book.status = 'success';
+            }
+
+            renderCatalog();
+            
+            // 如果是第一本或当前选中的书，自动显示
+            if (index === 0 || index === currentBookIndex) {
+                showBookContent(index);
+            }
+        }
+
+        // 搜索API（使用多个备用方案）
+        async function searchWithAPI(bookName) {
+            // 方案1: 尝试使用 DuckDuckGo HTML 搜索（通过代理）
+            try {
+                const result = await searchDuckDuckGo(bookName);
+                if (result && result.content) {
+                    return result;
+                }
+            } catch (e) {
+                console.log('DuckDuckGo 搜索失败，尝试其他方案');
+            }
+
+            // 方案2: 尝试使用必应搜索（如果配置了API）
+            try {
+                const result = await searchBing(bookName);
+                if (result && result.content) {
+                    return result;
+                }
+            } catch (e) {
+                console.log('必应搜索失败，使用备用方案');
+            }
+
+            // 方案3: 使用智能生成的内容（基于常见绘本数据库）
+            return await searchCommonBooks(bookName);
+        }
+
+        // DuckDuckGo 搜索
+        async function searchDuckDuckGo(bookName) {
+            // 注意：由于CORS限制，这里需要后端代理
+            // 或者使用 DuckDuckGo Instant Answer API
+            const query = encodeURIComponent(`${bookName} 绘本 阅读建议`);
+            
+            try {
+                // 尝试使用 Instant Answer API
+                const response = await fetch(
+                    `https://api.duckduckgo.com/?q=${query}&format=json&no_html=1&skip_disambig=1`,
+                    { mode: 'cors' }
+                );
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.AbstractText || data.RelatedTopics?.length > 0) {
+                        return {
+                            title: bookName,
+                            content: data.AbstractText || data.RelatedTopics[0].Text,
+                            source: 'DuckDuckGo'
+                        };
+                    }
+                }
+            } catch (e) {
+                // CORS 错误，需要后端代理
+            }
+            
+            throw new Error('DuckDuckGo 搜索不可用');
+        }
+
+        // 必应搜索（需要配置API Key）
+        async function searchBing(bookName) {
+            // 如果用户配置了必应搜索 API Key，可以在这里使用
+            // const apiKey = 'YOUR_BING_API_KEY';
+            // const endpoint = `https://api.bing.microsoft.com/v7.0/search?q=${encodeURIComponent(bookName + ' 绘本 阅读建议')}`;
+            // ...
+            
+            // 目前返回null，表示未配置
+            return null;
+        }
+
+        // 常见绘本数据库搜索（新结构：包含完整的绘本介绍、共读技巧和推荐书籍）
+        async function searchCommonBooks(bookName) {
+            // 常见绘本数据库（完整结构）
+            const commonBooks = {
+                '好饿的毛毛虫': {
+                    // 一、绘本介绍
+                    introduction: {
+                        background: '一只小小的毛毛虫从蛋里孵出来后，感到非常饥饿。它每天吃不同的食物，从星期一到星期天，吃了苹果、梨子、李子、草莓、橘子等很多食物，但还是觉得饿。最后它吃了一大片叶子，终于吃饱了，然后变成了一只美丽的蝴蝶。',
+                        theme: '通过毛毛虫的成长过程，传达生命循环、自然变化和成长的美好。同时培养孩子对数字、星期、食物和颜色等基本概念的认知。',
+                        evaluation: '这是艾瑞·卡尔最著名的作品之一，已被翻译成60多种语言，全球销量超过5000万册。书中的洞洞设计非常巧妙，能激发孩子的探索兴趣，是一本集教育性和趣味性于一体的经典绘本。'
+                    },
+                    // 二、共读技巧
+                    readingSkills: {
+                        details: [
+                            '观察书页上的小洞洞，让孩子用手指追踪毛毛虫的路径，数一数它吃了多少食物',
+                            '注意星期一到星期天的数字变化，可以教孩子认识星期概念和数字顺序',
+                            '观察毛毛虫最后变成蝴蝶时的美丽变化，讨论生命成长的神奇过程'
+                        ],
+                        guidance: [
+                            '适合1-4岁幼儿阅读，特别适合学习数字、星期和食物名称',
+                            '阅读时可以放慢节奏，让孩子仔细观察每一页的细节，不要急于翻页',
+                            '可以边读边用手指戳洞洞，增加互动性和趣味性'
+                        ],
+                        extension: [
+                            '延伸知识：了解毛毛虫变蝴蝶的生命周期，讨论其他会变化的动物',
+                            '认识健康食物：讨论书中出现的各种水果，哪些是孩子喜欢吃的',
+                            '学习数字概念：数一数毛毛虫每天吃了多少食物，星期几吃什么'
+                        ],
+                        activities: [
+                            '制作手工：用彩纸和胶水制作毛毛虫和蝴蝶，让孩子体验创作的乐趣',
+                            '颜色游戏：找找书中有哪些颜色，在生活中找出相同颜色的物品',
+                            '故事表演：让孩子扮演毛毛虫，模仿它的动作和吃食物的过程'
+                        ]
+                    },
+                    // 三、更多书籍推荐
+                    recommendations: ['棕色的熊，棕色的熊，你在看什么', '好忙的蜘蛛', '安静的蟋蟀']
+                },
+                '猜猜我有多爱你': {
+                    introduction: {
+                        background: '小兔子和大兔子在睡前展开了一场关于"爱有多少"的比较。小兔子用各种方式表达对妈妈的爱，比如张开手臂、跳高、倒立等，但大兔子的爱总是比小兔子多一点。最后，小兔子在妈妈的怀抱中安心入睡。',
+                        theme: '通过温馨的对话和动作，表达亲子之间深深的、无法衡量的爱。教会孩子用语言和行动表达爱，也让孩子感受到父母无条件的爱。',
+                        evaluation: '这是一本温暖治愈的经典绘本，自1994年出版以来，深受全球父母和孩子的喜爱。简单的文字配合细腻的插画，营造出温馨的睡前氛围，非常适合睡前亲子阅读，是表达爱的绝佳方式。'
+                    },
+                    readingSkills: {
+                        details: [
+                            '观察小兔子和大兔子的动作对比，比如张开手臂、跳高的高度差异',
+                            '注意画面中的细节，比如月亮、星星、树林等背景元素营造的温馨氛围',
+                            '体会最后小兔子睡着时大兔子的温柔眼神，感受母爱的温暖'
+                        ],
+                        guidance: [
+                            '适合2-6岁儿童，是睡前阅读的绝佳选择，能帮助孩子建立安全感',
+                            '阅读时可以用温柔的语调，营造温馨的氛围，让孩子感受到被爱',
+                            '可以和孩子一起做书中的动作，增加互动性和趣味性'
+                        ],
+                        extension: [
+                            '爱的表达：讨论爱可以用哪些方式表达，让孩子说说自己对家人的爱',
+                            '情感认知：理解"爱"的含义，讨论爱是否可以衡量，为什么大兔子的爱总是更多',
+                            '动作学习：学习书中的动作词汇，如张开、跳高、倒立等，锻炼身体协调性'
+                        ],
+                        activities: [
+                            '动作游戏：和孩子一起模仿书中的动作，比一比谁的手臂张开得更大',
+                            '爱的对话：鼓励孩子说出对家人的爱，比如"我爱妈妈/爸爸这么多"',
+                            '绘画表达：让孩子画出自己和家人的"爱的表达"，培养情感表达能力'
+                        ]
+                    },
+                    recommendations: ['我爸爸', '我妈妈', '爷爷一定有办法']
+                },
+                '棕色的熊': {
+                    introduction: {
+                        background: '通过重复的问答形式，介绍不同颜色的不同动物。从棕色的熊开始，每页都会问"你在看什么？"，然后出现下一个动物，形成循环的阅读节奏。',
+                        theme: '通过重复的韵律和鲜明的色彩，帮助孩子认识颜色和动物，同时培养语言节奏感和预测能力。简单而有效的重复结构，非常适合语言启蒙。',
+                        evaluation: '这是艾瑞·卡尔与比尔·马丁合作的经典作品，以其独特的韵律感和色彩鲜明的插画著称。重复的语言结构非常适合低龄幼儿，是语言启蒙的优秀教材。书中动物形象生动，颜色对比强烈，能很好地吸引孩子的注意力。'
+                    },
+                    readingSkills: {
+                        details: [
+                            '观察每个动物的颜色特征，让孩子说出"什么颜色的什么动物"',
+                            '注意重复的语言结构，每页都使用相同的问答模式，培养预测能力',
+                            '观察动物的表情和姿态，比如鸟的眼睛、马的姿态等细节'
+                        ],
+                        guidance: [
+                            '适合1-4岁幼儿，特别适合语言启蒙和颜色认知',
+                            '阅读时可以用韵律的节奏，让孩子感受语言的韵律美',
+                            '可以让孩子预测下一个出现的动物，增加参与感和趣味性'
+                        ],
+                        extension: [
+                            '颜色认知：认识书中出现的所有颜色，如棕色、红色、黄色、蓝色等',
+                            '动物认知：认识各种动物及其特征，讨论这些动物的生活习性',
+                            '语言结构：学习重复的语言模式，培养语言节奏感和表达能力'
+                        ],
+                        activities: [
+                            '颜色配对游戏：准备颜色卡片和动物卡片，让孩子进行配对',
+                            '韵律游戏：和孩子一起有节奏地朗读，可以拍手打节拍',
+                            '动物模仿：让孩子模仿书中动物的叫声或动作，增加趣味性'
+                        ]
+                    },
+                    recommendations: ['好饿的毛毛虫', '好忙的蜘蛛', '从1到10']
+                },
+                '我爸爸': {
+                    introduction: {
+                        background: '通过孩子的视角，用夸张而幽默的方式描绘爸爸的形象。书中爸爸被描绘成可以跨越月亮、走钢丝、摔跤冠军等，既真实又充满想象力，最后强调"我爱他，而且你知道吗？他也爱我！"',
+                        theme: '帮助孩子认识并表达对父亲的爱，建立良好的父子关系。通过夸张的描述，让孩子认识到爸爸虽然不完美，但依然是孩子心中最棒的人。同时让孩子学会用正面的词汇描述家人。',
+                        evaluation: '这是安东尼·布朗的经典作品，以其超现实的插画风格和温馨的情感表达著称。书中的插画细节丰富，隐藏了许多彩蛋，比如太阳、星星等元素，值得反复阅读发现。这本书能帮助孩子理解父爱，增进父子感情。'
+                    },
+                    readingSkills: {
+                        details: [
+                            '观察插画中的细节，比如每页都会出现的太阳图案，象征爸爸的温暖',
+                            '注意爸爸的格子图案，在每一页都有出现，形成统一的视觉元素',
+                            '发现插画中的超现实元素，比如云朵变成爸爸的样子等有趣的细节'
+                        ],
+                        guidance: [
+                            '适合2-6岁儿童，特别适合父子共读，增进父子感情',
+                            '阅读时可以用夸张的语气，特别是读"我爸爸真的很棒"时',
+                            '鼓励孩子说说自己爸爸的特点，将故事与生活联系起来'
+                        ],
+                        extension: [
+                            '父爱认知：讨论爸爸在孩子生活中的作用，理解父爱的含义',
+                            '正面表达：学习用正面的词汇描述家人，培养感恩和爱的表达能力',
+                            '想象力培养：讨论书中的夸张描述，区分真实和想象，培养想象力'
+                        ],
+                        activities: [
+                            '爸爸画像：让孩子画出自己心中的爸爸，表达对爸爸的爱',
+                            '爸爸的优点：让孩子列出爸爸的优点，学会欣赏和赞美家人',
+                            '模仿游戏：和孩子一起模仿书中的动作，比如像爸爸一样做运动'
+                        ]
+                    },
+                    recommendations: ['我妈妈', '爷爷一定有办法', '我永远爱你']
+                },
+                '我妈妈': {
+                    introduction: {
+                        background: '同样以孩子的视角描绘妈妈的形象。妈妈被描绘成厨师、画家、园丁、舞蹈家等多种角色，最后强调"我爱她，而且你知道吗？她也爱我！永远爱我。"',
+                        theme: '表达对母亲的爱和感恩，帮助孩子理解妈妈的多种角色和伟大。让孩子认识到妈妈的付出和不容易，学会感恩。通过温馨的表达，增进母子感情。',
+                        evaluation: '这是安东尼·布朗继《我爸爸》之后的又一力作，保持了同样的插画风格和情感深度。书中描绘的妈妈形象既真实又充满爱意，能深深触动每一个孩子和母亲的心。这本书是表达母爱的经典之作，适合在母亲节或任何温馨的时刻阅读。'
+                    },
+                    readingSkills: {
+                        details: [
+                            '观察妈妈变身的不同角色，比如厨师、画家、园丁等，讨论妈妈的多种能力',
+                            '注意插画中隐藏的爱心图案，象征母爱的无处不在',
+                            '观察妈妈的表情和动作，感受母爱的温柔和坚强'
+                        ],
+                        guidance: [
+                            '适合2-6岁儿童，特别适合母子共读，增进母子感情',
+                            '阅读时用温暖的声音，营造温馨的氛围',
+                            '可以让孩子说说自己妈妈的特点，表达对妈妈的爱'
+                        ],
+                        extension: [
+                            '母爱认知：讨论妈妈在家庭中的作用，理解母爱的伟大和无私',
+                            '角色认知：认识妈妈的多种角色，理解妈妈的不容易',
+                            '感恩教育：学会感恩妈妈的付出，用行动表达对妈妈的爱'
+                        ],
+                        activities: [
+                            '爱的表达：让孩子制作小礼物送给妈妈，表达感谢和爱意',
+                            '妈妈画像：画出心中的妈妈，可以加上妈妈的优点和特点',
+                            '妈妈的超能力：让孩子说说妈妈有哪些"超能力"，比如会做好吃的等'
+                        ]
+                    },
+                    recommendations: ['我爸爸', '永远爱你', '猜猜我有多爱你']
+                },
+                '小蓝和小黄': {
+                    introduction: {
+                        background: '小蓝和小黄是最好的朋友，他们一起玩耍、上学。有一天他们拥抱在一起，结果变成了绿色。他们的爸爸妈妈不认识他们了，他们哭啊哭，最后眼泪将他们重新分离成小蓝和小黄，爸爸妈妈终于认出他们了，他们又融合成绿色，大家都很开心。',
+                        theme: '通过简单的色块和故事情节，讲述友谊、融合和接纳的主题。让孩子理解朋友的意义，学会与他人相处。同时通过颜色混合的概念，学习基本的颜色知识。',
+                        evaluation: '这是李欧·李奥尼的经典作品，创作于1959年，是儿童绘本史上的里程碑之作。用极其简单的色块和形状，讲述了一个深刻而有趣的故事，证明了简单也可以很精彩。这本书不仅是故事书，也是艺术启蒙和颜色学习的优秀教材。'
+                    },
+                    readingSkills: {
+                        details: [
+                            '观察小蓝和小黄拥抱后变成绿色的过程，理解颜色混合的概念',
+                            '注意他们分离和融合的过程，理解友谊和融合的含义',
+                            '观察简单的几何形状，培养对抽象图形的认知能力'
+                        ],
+                        guidance: [
+                            '适合2-5岁儿童，特别适合颜色认知和友谊教育',
+                            '阅读时可以准备蓝黄两色的道具，让孩子直观感受颜色混合',
+                            '可以和孩子讨论朋友的意义，将故事与生活联系起来'
+                        ],
+                        extension: [
+                            '颜色知识：学习颜色混合的基本概念，了解三原色和混合色',
+                            '友谊认知：讨论什么是朋友，朋友之间应该如何相处',
+                            '接纳差异：理解融合和接纳的概念，学会接受不同的朋友'
+                        ],
+                        activities: [
+                            '颜色实验：用蓝黄两色的颜料或彩纸，让孩子亲自体验颜色混合',
+                            '友谊手环：制作友谊手环，让孩子送给自己的好朋友',
+                            '形状创作：用简单的色块和形状，让孩子创作自己的故事'
+                        ]
+                    },
+                    recommendations: ['好饿的毛毛虫', '小老鼠和大老虎', '彩虹色的花']
+                }
+            };
+
+            // 简单的相似度计算（用于部分匹配）
+            function calculateSimilarity(str1, str2) {
+                const longer = str1.length > str2.length ? str1 : str2;
+                const shorter = str1.length > str2.length ? str2 : str1;
+                if (longer.length === 0) return 1.0;
+                const editDistance = levenshteinDistance(longer, shorter);
+                return (longer.length - editDistance) / longer.length;
+            }
+            
+            // 计算编辑距离（用于相似度）
+            function levenshteinDistance(str1, str2) {
+                const matrix = [];
+                for (let i = 0; i <= str2.length; i++) {
+                    matrix[i] = [i];
+                }
+                for (let j = 0; j <= str1.length; j++) {
+                    matrix[0][j] = j;
+                }
+                for (let i = 1; i <= str2.length; i++) {
+                    for (let j = 1; j <= str1.length; j++) {
+                        if (str2.charAt(i - 1) === str1.charAt(j - 1)) {
+                            matrix[i][j] = matrix[i - 1][j - 1];
+                        } else {
+                            matrix[i][j] = Math.min(
+                                matrix[i - 1][j - 1] + 1,
+                                matrix[i][j - 1] + 1,
+                                matrix[i - 1][j] + 1
+                            );
+                        }
+                    }
+                }
+                return matrix[str2.length][str1.length];
+            }
+
+            // 尝试匹配（支持多种变体）
+            for (const [key, value] of Object.entries(commonBooks)) {
+                // 去除书名号、引号等标点进行匹配
+                const cleanBookName = bookName.replace(/[《》""''，。]/g, '').trim();
+                const cleanKey = key.replace(/[《》""''，。]/g, '').trim();
+                
+                // 支持完全匹配、包含匹配、相似匹配
+                if (cleanBookName === cleanKey || 
+                    cleanBookName.includes(cleanKey) || 
+                    cleanKey.includes(cleanBookName) ||
+                    calculateSimilarity(cleanBookName, cleanKey) > 0.7) {
+                    return {
+                        title: bookName,
+                        introduction: value.introduction,
+                        readingSkills: value.readingSkills,
+                        recommendations: value.recommendations,
+                        matched: true
+                    };
+                }
+            }
+
+            // 如果没有匹配到，生成通用建议
+            return {
+                title: bookName,
+                introduction: {
+                    background: `《${bookName}》是一本优秀的绘本作品，讲述了有趣的故事。`,
+                    theme: '通过生动的故事和精美的插画，传递美好的价值观，培养孩子的阅读兴趣和品格。',
+                    evaluation: '这是一本值得推荐的绘本，适合亲子共读，能够培养孩子的阅读习惯和想象力。'
+                },
+                readingSkills: {
+                    details: generateGenericTips(bookName, 'details'),
+                    guidance: generateGenericTips(bookName, 'guidance'),
+                    extension: generateGenericTips(bookName, 'extension'),
+                    activities: generateGenericTips(bookName, 'activities')
+                },
+                recommendations: ['好饿的毛毛虫', '猜猜我有多爱你', '我爸爸'],
+                note: `💡 提示：这是基于通用绘本阅读建议生成的参考内容。建议您也可以在小红书、豆瓣读书等平台搜索该绘本的具体阅读分享，获取更详细的信息。`
+            };
+        }
+
+        // 生成通用建议（每部分最多3条）
+        function generateGenericTips(bookName, type) {
+            const tips = {
+                details: [
+                    `仔细观察《${bookName}》的插画细节，讨论画面中的人物、场景和物品`,
+                    `注意故事的情节发展，可以让孩子预测接下来会发生什么`,
+                    `观察角色的表情和动作，讨论他们的情感和想法`
+                ],
+                guidance: [
+                    `适合亲子共读，可以让孩子坐在身边一起翻页，增加互动性`,
+                    `阅读时可以用不同的语调区分不同的角色，让故事更生动`,
+                    `不要急于翻页，给孩子充分的时间观察和思考每一页的内容`
+                ],
+                extension: [
+                    `延伸知识：可以将故事与孩子的实际生活联系起来，讨论相关的话题`,
+                    `知识拓展：了解故事中涉及的知识点，如动物、自然、文化等`,
+                    `情感认知：讨论故事中表达的情感和价值观，培养孩子的情感认知能力`
+                ],
+                activities: [
+                    `绘画活动：让孩子画出故事中的角色或场景，培养创造力和表达能力`,
+                    `角色扮演：和孩子一起表演故事中的情节，增加趣味性和参与感`,
+                    `延伸阅读：寻找类似主题的其他绘本，拓展阅读范围`
+                ]
+            };
+            return tips[type] || [];
+        }
+
+        // 生成搜索链接
+        function generateSearchLinks(bookName) {
+            const encodedName = encodeURIComponent(bookName);
+            return {
+                douban: `https://www.douban.com/search?q=${encodedName}`,
+                dangdang: `http://search.dangdang.com/?key=${encodedName}`,
+                jd: `https://search.jd.com/Search?keyword=${encodedName}`,
+                xiaohongshu: `https://www.xiaohongshu.com/search_result?keyword=${encodedName}`
+            };
+        }
+
+        // 生成书籍内容（模拟）
+        function generateBookContent(bookName) {
+            return `关于《${bookName}》的阅读建议：
+            
+这是一本非常优秀的绘本，适合与孩子一起阅读。以下是关于这本书的一些建议：
+
+**适合年龄**
+建议3-6岁的孩子阅读，也可以根据孩子的兴趣和阅读能力适当调整。
+
+**阅读技巧**
+1. 在阅读前，可以先和孩子一起观察封面，猜测故事内容
+2. 阅读时可以和孩子互动，提问和讨论
+3. 重复阅读有助于加深理解，孩子也会从中发现新的细节
+4. 鼓励孩子用自己的话复述故事
+
+**延伸活动**
+- 可以和孩子一起绘画，画出故事中的场景
+- 可以角色扮演，重现故事情节
+- 可以寻找相关的音乐、视频资源，丰富阅读体验`;
+        }
+
+        function generateReadingTips(bookName) {
+            return `**阅读建议**
+            
+1. 选择安静的环境，确保孩子能够专注
+2. 使用生动的语调，模仿故事中的声音
+3. 适当停顿，让孩子思考和提问
+4. 关注孩子的反应，根据孩子的兴趣调整阅读节奏
+5. 可以分段阅读，不必一次性读完`;
+        }
+
+        function generateTechniques(bookName) {
+            return `**互动技巧**
+            
+- 提问技巧：使用开放式问题，如"你觉得接下来会发生什么？"
+- 观察技巧：引导孩子观察图片的细节
+- 表达技巧：鼓励孩子表达自己的想法和感受
+- 联想技巧：将故事与孩子的实际生活联系起来`;
+        }
+
+        // 渲染目录
+        function renderCatalog() {
+            catalogList.innerHTML = books.map((book, index) => `
+                <div class="catalog-item ${index === currentBookIndex ? 'active' : ''}" 
+                     onclick="showBookContent(${index})">
+                    <span class="catalog-item-name">
+                        <i class="fas fa-book"></i> ${book.name}
+                    </span>
+                    <span class="catalog-item-status ${book.status}">
+                        ${getStatusText(book.status)}
+                    </span>
+                </div>
+            `).join('');
+        }
+
+        function getStatusText(status) {
+            const statusMap = {
+                'pending': '等待中',
+                'loading': '搜索中...',
+                'success': '已完成'
+            };
+            return statusMap[status] || '未知';
+        }
+
+        // 显示书籍内容
+        function showBookContent(index) {
+            if (index < 0 || index >= books.length) return;
+            
+            currentBookIndex = index;
+            const book = books[index];
+            
+            renderCatalog();
+
+            if (!searchResults[book.name]) {
+                contentArea.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-spinner fa-spin"></i>
+                        <p>正在搜索 "${book.name}" 的相关信息...</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const result = searchResults[book.name];
+            
+            contentArea.innerHTML = `
+                <div class="book-title">
+                    <i class="fas fa-book-open"></i>
+                    <span>${result.title || book.name}</span>
+                </div>
+                <div class="book-content">
+                    ${formatContent(result)}
+                </div>
+            `;
+
+            // 滚动到内容区域顶部
+            contentArea.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        // 格式化内容（新结构）
+        function formatContent(result) {
+            if (result.error) {
+                let html = `<div class="error-message">${result.content.replace(/\n/g, '<br>')}</div>`;
+                
+                if (result.searchLinks) {
+                    html += `<h3 class="section-title"><i class="fas fa-link"></i> 相关搜索链接</h3>`;
+                    html += `<div class="link-buttons">`;
+                    html += `<a href="${result.searchLinks.douban}" target="_blank" class="link-btn">豆瓣读书</a>`;
+                    html += `<a href="${result.searchLinks.dangdang}" target="_blank" class="link-btn">当当网</a>`;
+                    html += `<a href="${result.searchLinks.jd}" target="_blank" class="link-btn">京东图书</a>`;
+                    html += `<a href="${result.searchLinks.xiaohongshu}" target="_blank" class="link-btn">小红书</a>`;
+                    html += `</div>`;
+                }
+                
+                return html;
+            }
+
+            let html = '';
+            
+            // 一、绘本介绍
+            if (result.introduction) {
+                html += `<section class="content-section">`;
+                html += `<h2 class="section-title"><i class="fas fa-book"></i> 一、绘本介绍</h2>`;
+                
+                if (result.introduction.background) {
+                    html += `<div class="info-block">`;
+                    html += `<h3 class="info-title"><i class="fas fa-circle"></i> 故事背景</h3>`;
+                    html += `<p class="info-text">${result.introduction.background}</p>`;
+                    html += `</div>`;
+                }
+                
+                if (result.introduction.theme) {
+                    html += `<div class="info-block">`;
+                    html += `<h3 class="info-title"><i class="fas fa-lightbulb"></i> 主题思想</h3>`;
+                    html += `<p class="info-text">${result.introduction.theme}</p>`;
+                    html += `</div>`;
+                }
+                
+                if (result.introduction.evaluation) {
+                    html += `<div class="info-block">`;
+                    html += `<h3 class="info-title"><i class="fas fa-star"></i> 书籍评价</h3>`;
+                    html += `<p class="info-text">${result.introduction.evaluation}</p>`;
+                    html += `</div>`;
+                }
+                
+                html += `</section>`;
+            }
+
+            // 二、共读技巧
+            if (result.readingSkills) {
+                html += `<section class="content-section">`;
+                html += `<h2 class="section-title"><i class="fas fa-hands-helping"></i> 二、共读技巧</h2>`;
+                
+                const skills = result.readingSkills;
+                
+                if (skills.details && skills.details.length > 0) {
+                    html += `<div class="skill-block">`;
+                    html += `<h3 class="skill-title"><i class="fas fa-eye"></i> 值得关注的细节和有趣的点</h3>`;
+                    html += `<ul class="skill-list">`;
+                    skills.details.slice(0, 3).forEach(item => {
+                        html += `<li class="skill-item">${item}</li>`;
+                    });
+                    html += `</ul></div>`;
+                }
+                
+                if (skills.guidance && skills.guidance.length > 0) {
+                    html += `<div class="skill-block">`;
+                    html += `<h3 class="skill-title"><i class="fas fa-guidance"></i> 原则性指导建议</h3>`;
+                    html += `<ul class="skill-list">`;
+                    skills.guidance.slice(0, 3).forEach(item => {
+                        html += `<li class="skill-item">${item}</li>`;
+                    });
+                    html += `</ul></div>`;
+                }
+                
+                if (skills.extension && skills.extension.length > 0) {
+                    html += `<div class="skill-block">`;
+                    html += `<h3 class="skill-title"><i class="fas fa-book-reader"></i> 延伸知识</h3>`;
+                    html += `<ul class="skill-list">`;
+                    skills.extension.slice(0, 3).forEach(item => {
+                        html += `<li class="skill-item">${item}</li>`;
+                    });
+                    html += `</ul></div>`;
+                }
+                
+                if (skills.activities && skills.activities.length > 0) {
+                    html += `<div class="skill-block">`;
+                    html += `<h3 class="skill-title"><i class="fas fa-gamepad"></i> 游戏与趣味探索</h3>`;
+                    html += `<ul class="skill-list">`;
+                    skills.activities.slice(0, 3).forEach(item => {
+                        html += `<li class="skill-item">${item}</li>`;
+                    });
+                    html += `</ul></div>`;
+                }
+                
+                html += `</section>`;
+            }
+
+            // 三、更多书籍推荐
+            if (result.recommendations && result.recommendations.length > 0) {
+                html += `<section class="content-section">`;
+                html += `<h2 class="section-title"><i class="fas fa-bookmark"></i> 三、更多书籍推荐</h2>`;
+                html += `<div class="recommendations">`;
+                result.recommendations.forEach(bookName => {
+                    html += `<button class="recommendation-btn" onclick="searchRecommendedBook('${bookName.replace(/'/g, "\\'")}')">`;
+                    html += `<i class="fas fa-book"></i> ${bookName}`;
+                    html += `</button>`;
+                });
+                html += `</div>`;
+                html += `</section>`;
+            }
+
+            if (result.note) {
+                html += `<div class="note-box">${result.note.replace(/\n/g, '<br>')}</div>`;
+            }
+
+            if (result.source) {
+                html += `<div class="source-info">数据来源: ${result.source}</div>`;
+            }
+
+            return html || '<p class="empty-text">暂无详细信息</p>';
+        }
+
+        // 搜索推荐的书籍
+        async function searchRecommendedBook(bookName) {
+            // 将推荐书籍添加到输入框并开始搜索
+            const currentValue = bookNamesInput.value.trim();
+            if (currentValue && !currentValue.includes(bookName)) {
+                bookNamesInput.value = currentValue + '\n' + bookName;
+            } else if (!currentValue) {
+                bookNamesInput.value = bookName;
+            }
+            
+            // 切换到文字输入标签
+            tabs[0].click();
+            
+            // 开始搜索
+            await startSearch();
+            
+            // 找到新添加的书籍索引并显示
+            setTimeout(() => {
+                const index = books.findIndex(b => b.name === bookName);
+                if (index !== -1) {
+                    // 等待搜索完成后再显示
+                    setTimeout(() => {
+                        showBookContent(index);
+                    }, 500);
+                }
+            }, 100);
+        }
+
+        // ========== 历史记录功能 ==========
+
+        // 保存搜索历史
+        function saveSearchHistory(bookNames, results) {
+            try {
+                let history = getSearchHistory();
+                
+                // 创建新的历史记录项
+                const historyItem = {
+                    id: Date.now(),
+                    timestamp: new Date().toISOString(),
+                    bookNames: [...bookNames],
+                    searchResults: JSON.parse(JSON.stringify(results)) // 深拷贝
+                };
+
+                // 添加到历史记录开头
+                history.unshift(historyItem);
+
+                // 限制历史记录数量
+                if (history.length > MAX_HISTORY_ITEMS) {
+                    history = history.slice(0, MAX_HISTORY_ITEMS);
+                }
+
+                // 保存到localStorage
+                localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(history));
+                
+                // 更新显示
+                renderHistoryList();
+            } catch (error) {
+                console.error('保存历史记录失败:', error);
+            }
+        }
+
+        // 获取搜索历史
+        function getSearchHistory() {
+            try {
+                const historyStr = localStorage.getItem(HISTORY_STORAGE_KEY);
+                return historyStr ? JSON.parse(historyStr) : [];
+            } catch (error) {
+                console.error('读取历史记录失败:', error);
+                return [];
+            }
+        }
+
+        // 渲染历史记录列表
+        function renderHistoryList() {
+            const history = getSearchHistory();
+            
+            if (history.length === 0) {
+                historyList.innerHTML = '<div class="history-empty">暂无历史记录</div>';
+                return;
+            }
+
+            historyList.innerHTML = history.map(item => {
+                let date;
+                try {
+                    date = new Date(item.timestamp);
+                    if (isNaN(date.getTime())) {
+                        date = new Date();
+                    }
+                } catch (e) {
+                    date = new Date();
+                }
+                const timeStr = formatDateTime(date);
+                // 最多显示5个书名，超过的用省略号表示
+                const displayBooks = item.bookNames.slice(0, 5);
+                const remainingCount = item.bookNames.length - 5;
+                const bookTags = displayBooks.map(name => 
+                    `<span class="history-book-tag">${name}</span>`
+                ).join('');
+                const moreTag = remainingCount > 0 ? `<span class="history-book-tag" style="background: #999;">+${remainingCount}本</span>` : '';
+
+                return `
+                    <div class="history-item" onclick="restoreHistory(${item.id})">
+                        <div class="history-item-header">
+                            <strong>${item.bookNames.length}本绘本</strong>
+                            <span class="history-item-time">${timeStr}</span>
+                        </div>
+                        <div class="history-item-books">
+                            ${bookTags}${moreTag}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // 格式化日期时间
+        function formatDateTime(date) {
+            const now = new Date();
+            const diff = now - date;
+            const minutes = Math.floor(diff / 60000);
+            const hours = Math.floor(diff / 3600000);
+            const days = Math.floor(diff / 86400000);
+
+            if (minutes < 1) return '刚刚';
+            if (minutes < 60) return `${minutes}分钟前`;
+            if (hours < 24) return `${hours}小时前`;
+            if (days < 7) return `${days}天前`;
+            
+            // 超过7天显示具体日期
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            const hour = String(date.getHours()).padStart(2, '0');
+            const minute = String(date.getMinutes()).padStart(2, '0');
+            
+            if (year === now.getFullYear()) {
+                return `${month}-${day} ${hour}:${minute}`;
+            }
+            return `${year}-${month}-${day} ${hour}:${minute}`;
+        }
+
+        // 恢复历史记录
+        function restoreHistory(historyId) {
+            const history = getSearchHistory();
+            const historyItem = history.find(item => item.id === historyId);
+            
+            if (!historyItem) {
+                alert('历史记录不存在');
+                return;
+            }
+
+            // 恢复搜索数据
+            books = historyItem.bookNames.map(name => ({ 
+                name: name, 
+                status: 'success' 
+            }));
+            searchResults = historyItem.searchResults;
+            currentBookIndex = -1;
+
+            // 更新输入框
+            bookNamesInput.value = historyItem.bookNames.join('\n');
+            
+            // 渲染目录和内容
+            renderCatalog();
+            resultsSection.classList.add('active');
+            
+            // 显示第一本书
+            if (books.length > 0) {
+                showBookContent(0);
+            }
+
+            // 关闭历史记录面板
+            closeHistoryPanel();
+
+            // 滚动到结果区域
+            resultsSection.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // 清空历史记录
+        function clearHistory() {
+            if (confirm('确定要清空所有历史记录吗？此操作不可恢复。')) {
+                localStorage.removeItem(HISTORY_STORAGE_KEY);
+                renderHistoryList();
+            }
+        }
+
+        // 打开历史记录面板
+        function openHistoryPanel() {
+            historyPanel.classList.add('active');
+            historyOverlay.classList.add('active');
+            renderHistoryList();
+        }
+
+        // 关闭历史记录面板
+        function closeHistoryPanel() {
+            historyPanel.classList.remove('active');
+            historyOverlay.classList.remove('active');
+        }
+
+        // 历史记录事件监听
+        historyBtn.addEventListener('click', openHistoryPanel);
+        closeHistoryBtn.addEventListener('click', closeHistoryPanel);
+        clearHistoryBtn.addEventListener('click', clearHistory);
+        historyOverlay.addEventListener('click', closeHistoryPanel);
+
+        // 导出函数供HTML调用
+        window.showBookContent = showBookContent;
+        window.searchRecommendedBook = searchRecommendedBook;
+        window.restoreHistory = restoreHistory;
+
+        // 设置加载状态
+        function setLoading(show, text = '正在处理中，请稍候...') {
+            if (show) {
+                loading.classList.add('active');
+                loadingText.textContent = text;
+                submitBtn.disabled = true;
+            } else {
+                loading.classList.remove('active');
+                submitBtn.disabled = false;
+            }
+        }
+    </script>
+</body>
+</html>
